@@ -1533,6 +1533,8 @@ def archive_day_close():
     syms.update(x["sym"] for x in sigs)
     syms = sorted(syms)
     files = {"signals.json": json.dumps(sigs, separators=(",", ":"), default=str).encode()}
+    if _paper.s.get("date") == day:   # keep each day's paper trades on main for good
+        files["paper.json"] = json.dumps(_paper.s, separators=(",", ":"), default=str).encode()
     if syms:
         try:
             frames = []
@@ -1868,6 +1870,15 @@ def one_loop():
             paper = paper_step(signals_today)
         except Exception as e:
             _state["errors"].append(f"paper bot: {e!r}"[:150])
+    elif _paper.s.get("date"):
+        # Nov 23-27: outside market hours nothing rewrote paper.json, so the evening relay published
+        # scan-data without it and the day's paper trades were lost. Keep the file in every publish.
+        try:
+            os.makedirs(OUT_DIR, exist_ok=True)
+            _paper.save(os.path.join(OUT_DIR, "paper.json"))
+            paper = _paper.summary()
+        except Exception as e:
+            _state["errors"].append(f"paper save: {e!r}"[:150])
     now = dt.datetime.now(dt.timezone.utc)
     payload = {
         "paper": paper,
