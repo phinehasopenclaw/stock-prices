@@ -50,9 +50,9 @@ h2 .n{color:var(--fg)}
 @media (max-width:420px){.grid{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;min-width:0;border-left:4px solid var(--line)}
 .card.A-TRIGGER{border-left-color:var(--good)}.card.A-WATCH{border-left-color:var(--good)}
-.card.IGNITION,.card.ORB-TRIGGER{border-left-color:var(--good);box-shadow:0 0 0 1px var(--good)}.card.ORB-WATCH{border-left-color:var(--good)}
+.card.STAIR-TRIGGER,.card.IGNITION,.card.ORB-TRIGGER{border-left-color:var(--good);box-shadow:0 0 0 1px var(--good)}.card.ORB-WATCH{border-left-color:var(--good)}
 .card.late{opacity:.6}.card.late .chip{filter:grayscale(1)}
-.chip.IGNITION,.chip.ORB-TRIGGER{background:var(--good);color:#06130b}.chip.ORB-WATCH{background:var(--good-bg);color:var(--good);border:1px solid var(--good)}
+.chip.STAIR-TRIGGER,.chip.IGNITION,.chip.ORB-TRIGGER{background:var(--good);color:#06130b}.chip.ORB-WATCH{background:var(--good-bg);color:var(--good);border:1px solid var(--good)}
 .chip.LATE{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
 .pnlbar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font:13px var(--sans)}
 .pnlbar b{font-family:var(--mono)}.pnlbar.half{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}.pnlbar.stop{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}.pnlbar.done{background:var(--good-bg);color:var(--good);border-color:var(--good)}
@@ -182,6 +182,15 @@ button.primary{background:var(--accent);color:#04121f;border-color:var(--accent)
 <div class="copyrow" style="margin-top:8px"><code id="ledgerLines"></code><button type="button" id="copyLedger">Copy for ledger</button></div>
 </div>
 
+<div id="stairWrap" hidden>
+<h2>Staircase test book <span class="n" id="stairN"></span></h2>
+<div class="m" style="font-size:12px;margin:-4px 0 8px" id="stairNote"></div>
+<div class="tbl"><table>
+  <thead><tr><th>Ticker</th><th>Signal</th><th>Shares</th><th>Fill</th><th>Exit</th><th>Why</th><th>P&amp;L</th></tr></thead>
+  <tbody id="stairRows"></tbody>
+</table></div>
+</div>
+
 <div id="paperWrap" hidden>
 <h2>Paper bot <span class="n" id="paperN"></span></h2>
 <div class="m" style="font-size:12px;margin:-4px 0 8px" id="paperNote"></div>
@@ -250,7 +259,7 @@ function sizeOf(entry, stop){
   const byRisk = Math.floor(risk / R), byCap = Math.floor(cap / entry);
   return { sh: Math.max(0, Math.min(byRisk, byCap)), capped: byCap < byRisk, floored: entry - stop < entry * MIN_STOP_PCT / 100 };
 }
-const SIGNALS = ["IGNITION", "ORB-TRIGGER", "A-TRIGGER", "B-BREAKOUT", "V-TRIGGER"];
+const SIGNALS = ["IGNITION", "ORB-TRIGGER", "A-TRIGGER", "B-BREAKOUT", "V-TRIGGER", "STAIR-TRIGGER"];
 const LOSS_HALF = -200, LOSS_STOP = -400, WIN_DONE = 1200;   // Rule 9 + half-size step
 const store = {
   get(k, d){ try { const v = localStorage.getItem("gs_" + k); return v === null ? d : v; } catch(e){ return d; } },
@@ -778,13 +787,15 @@ function renderFresh(){
   }).join("");
 }
 // Paper bot (paperbot.py): simulated fills only, never an order. Nov 20 plan: ~4 weeks of paper first.
-function renderPaper(){
-  const P = scan.paper;
-  $("paperWrap").hidden = !P;
+function renderPaper(){ renderBook(scan.paper, "paper"); renderBook(scan.paper_stair, "stair"); }
+// STAIR (Dec 1): pre-market staircase + close above the opening high, stop under the open low, hold to the close.
+// 60-day test: 53 trades, 60% win, +0.25R; most profit from 2 days. Its own book until a month of live data.
+function renderBook(P, id){
+  $(id + "Wrap").hidden = !P;
   if (!P) return;
   const hist = (P.history || []).slice(0, 10), tot = hist.reduce((a, h) => a + h.pnl, 0);
-  $("paperN").textContent = `· today ${fmtUSD(P.realized)} · ${P.wins}W/${P.losses}L${P.open.length ? ` · ${P.open.length} open` : ""}${P.done_for_day ? " · done for the day" : ""}`;
-  $("paperNote").textContent = `Paper only, no orders. Fills at the Public ask + 0.05%${P.entry_slip_bps_vs_model != null ? `; entries average ${P.entry_slip_bps_vs_model} bps vs the backtest model` : ""}.`
+  $(id + "N").textContent = `· today ${fmtUSD(P.realized)} · ${P.wins}W/${P.losses}L${P.open.length ? ` · ${P.open.length} open` : ""}${P.done_for_day ? " · done for the day" : ""}`;
+  $(id + "Note").textContent = (id === "stair" ? "Unproven setup, tracked on its own. " : "") + `Paper only, no orders. Fills at the Public ask + 0.05%${P.entry_slip_bps_vs_model != null ? `; entries average ${P.entry_slip_bps_vs_model} bps vs the backtest model` : ""}.`
     + (hist.length ? ` Last ${hist.length} days: ${fmtUSD(tot)} (${hist.map(h => fmtUSD(h.pnl)).join(", ")}).` : "");
   const q = (scan.quotes || {});
   const row = (x, open) => {
@@ -794,8 +805,8 @@ function renderPaper(){
       <td>${last ? (+last).toFixed(2) : "—"}</td><td>${open ? (x.run ? `running, lock ${(+x.lock).toFixed(2)}` : `open · stop ${(+x.stop).toFixed(2)} · tgt ${(+x.target).toFixed(2)}`) : x.why}</td>
       <td style="color:var(${pnl >= 0 ? "--good" : "--bad"})">${fmtUSD(pnl)}</td></tr>`;
   };
-  $("paperRows").innerHTML = P.open.map(x => row(x, true)).join("") + [...P.closed].reverse().map(x => row(x, false)).join("")
-    || `<tr><td colspan="7" class="m">No paper trades yet today. It takes NOW signals and strong-news armed breaks 08:30–10:30 CT.</td></tr>`;
+  $(id + "Rows").innerHTML = P.open.map(x => row(x, true)).join("") + [...P.closed].reverse().map(x => row(x, false)).join("")
+    || `<tr><td colspan="7" class="m">${id === "stair" ? "No staircase triggers yet today (STAIR-TRIGGER cards, 08:30–10:30 CT)." : "No paper trades yet today. It takes NOW signals and strong-news armed breaks 08:30–10:30 CT."}</td></tr>`;
 }
 function renderPositions(){
   const ps = Object.values(positions);

@@ -453,6 +453,40 @@ def v_recovery(row, reg, o, h, l, c, vol, last, price, vwap, lv):
     return False
 
 
+STAIR_END_CT = dt.time(10, 30)
+
+
+def stair_score(pre):
+    """Pre-market 'staircase' (AEHR Dec 1): steady higher lows, smooth climb, shallow pullbacks,
+    finishing near the pre-market high. Price structure only (Yahoo pre-market bars carry no volume).
+    60-day test, 1,494 gap-days: strict staircase + open-high break = 53 trades, 60% win, +0.25R
+    vs -0.04R for other gappers; profit concentrated in 2 days (Oct 27, Nov 9). Paper-tracked first."""
+    pm = pre[[dt.time(4, 0) <= x for x in pre.index.time]]
+    if len(pm) < 12:
+        return None
+    hi, lo = float(pm["High"].max()), float(pm["Low"].min())
+    rng = hi - lo
+    if rng <= 0:
+        return None
+    blk = pm.resample("15min").agg({"High": "max", "Low": "min"}).dropna()
+    if len(blk) < 8:
+        return None
+    hl = float((blk["Low"].diff().iloc[1:] > 0).mean())
+    y = pm["Close"].astype(float).values
+    x = list(range(len(y)))
+    mx, my = sum(x) / len(x), sum(y) / len(y)
+    sxx = sum((a - mx) ** 2 for a in x); syy = sum((b - my) ** 2 for b in y)
+    sxy = sum((a - mx) * (b - my) for a, b in zip(x, y))
+    if sxx <= 0 or syy <= 0:
+        return None
+    slope, r2 = sxy / sxx, sxy * sxy / (sxx * syy)
+    dd = float(((pm["Close"].cummax() - pm["Close"]) / rng).max())
+    pos = float((pm["Close"].iloc[-1] - lo) / rng)
+    r2, hl, dd, pos = float(r2), float(hl), float(dd), float(pos)
+    ok = bool(slope > 0 and r2 >= 0.6 and hl >= 0.6 and dd <= 0.35 and pos >= 0.75)
+    return {"ok": ok, "r2": round(r2, 2), "hl": round(hl, 2), "dd": round(dd, 2), "pos": round(pos, 2)}
+
+
 def analyze_bars(df, row, session):
     """df: one ticker's 5m bars for today (ET index). Mutates row with setup info."""
     df = df.dropna(subset=["Close"])
@@ -586,8 +620,33 @@ def analyze_bars(df, row, session):
     def late_note():
         return " Late session (after 10:30 CT): half size or skip." if late else ""
 
-    # ---- Opening-range breakout (Rule 8), 8:35-9:30 CT ----------------------------
+    # ---- Pre-market staircase, then a close above the opening 5-min high (AEHR Dec 1) ----
+    st = stair_score(pre) if len(pre) else None
+    row["stair"] = st
     first = reg.iloc[0] if len(reg) else None
+    if st and st["ok"] and first is not None and now_ct.time() < STAIR_END_CT:
+        done = reg[[(now - ix.to_pydatetime()).total_seconds() >= 300 for ix in reg.index]]
+        o_hi = float(first["High"])
+        stop = round(float(reg["Low"].min()) * 0.998, 2)
+        broke = done[done["Close"] > o_hi]
+        if len(done) >= 2 and len(broke) and broke.index[0] != reg.index[0]:
+            entry = round(float(broke["Close"].iloc[0]), 2)
+            if price <= entry + (entry - stop) * 0.3 and entry > stop:
+                row["setup"] = "STAIR-TRIGGER"
+                row["setup_note"] = (f"Pre-market staircase (fit {st['r2']}, higher lows {int(st['hl'] * 100)}%), "
+                                     f"then a 5-min close above the opening high {o_hi:.2f}. Stop under the low since the open "
+                                     f"{stop:.2f}, not breakeven. Hold to the close unless stopped. PAPER-TRACKED: unproven.")
+                lv(entry, stop)
+                return
+        elif price > stop and len(done) >= 1 and not len(broke):
+            row["setup"] = "STAIR-WATCH"
+            row["setup_note"] = (f"Pre-market staircase (fit {st['r2']}, higher lows {int(st['hl'] * 100)}%). "
+                                 f"Trigger: a 5-min close above the opening high {o_hi:.2f}. Stop under the low since the open "
+                                 f"{stop:.2f}. PAPER-TRACKED: unproven.")
+            lv(o_hi + 0.01, stop)
+            return
+
+    # ---- Opening-range breakout (Rule 8), 8:35-9:30 CT ----------------------------
     first_done = first is not None and (now - reg.index[0].to_pydatetime()).total_seconds() >= 300
     if first_done:
         row["rule8"] = bool(first["Close"] > first["Open"])
@@ -825,7 +884,7 @@ def check_news(row):
 
 
 # ---- Filter & rank --------------------------------------------------------
-SETUP_RANK = {"IGNITION": 0, "ORB-TRIGGER": 0, "A-TRIGGER": 0, "V-TRIGGER": 0, "ORB-WATCH": 1, "A-WATCH": 1, "V-WATCH": 1, "B-BREAKOUT": 2, "B-WATCH": 3,
+SETUP_RANK = {"STAIR-TRIGGER": 0, "STAIR-WATCH": 1, "IGNITION": 0, "ORB-TRIGGER": 0, "A-TRIGGER": 0, "V-TRIGGER": 0, "ORB-WATCH": 1, "A-WATCH": 1, "V-WATCH": 1, "B-BREAKOUT": 2, "B-WATCH": 3,
               "PM-STRONG": 3, "HOLDING": 4, "PM-WATCH": 4, "PM-FADE": 7, "EXTENDED": 5, "THIN": 6, "FADING": 7, "NO DATA": 8}
 
 
@@ -975,7 +1034,7 @@ def fill_profile(row):
 #   full  = all shares out at T1 or the stop
 #   split = half out at T1, stop on the rest moves to breakeven, rest out at T2,
 #           breakeven, or the 14:45 CT time stop
-SIGNAL_SETUPS = ("IGNITION", "ORB-TRIGGER", "A-TRIGGER", "B-BREAKOUT", "V-TRIGGER")   # BREAK signals come from watch_armed()
+SIGNAL_SETUPS = ("IGNITION", "ORB-TRIGGER", "A-TRIGGER", "B-BREAKOUT", "V-TRIGGER", "STAIR-TRIGGER")   # BREAK signals come from watch_armed()
 RESIGNAL_MIN = 20             # same name + setup can signal again after this many minutes
 FILL_WINDOW_MIN = 30           # a signal that never trades through its entry expires
 TIME_STOP_ET = dt.time(15, 45)  # 14:45 CT
@@ -1535,6 +1594,8 @@ def archive_day_close():
     files = {"signals.json": json.dumps(sigs, separators=(",", ":"), default=str).encode()}
     if _paper.s.get("date") == day:   # keep each day's paper trades on main for good
         files["paper.json"] = json.dumps(_paper.s, separators=(",", ":"), default=str).encode()
+    if _stair.s.get("date") == day:
+        files["paper_stair.json"] = json.dumps(_stair.s, separators=(",", ":"), default=str).encode()
     if syms:
         try:
             frames = []
@@ -1765,6 +1826,7 @@ def debounce(rows):
 
 
 _paper = paperbot.PaperBot()
+_stair = paperbot.PaperBot(book="stair")
 
 
 def paper_step(signals_today):
@@ -1790,6 +1852,32 @@ def paper_step(signals_today):
     out = _paper.step(now, signals_today, quotes, bars)
     os.makedirs(OUT_DIR, exist_ok=True)
     _paper.save(os.path.join(OUT_DIR, "paper.json"))
+    return out
+
+
+def stair_step(signals_today):
+    """Separate paper book for STAIR-TRIGGER only, so it gets its own record."""
+    now = dt.datetime.now(CT)
+    s = _stair.s if _stair.s.get("date") == now.date().isoformat() else {}
+    live = {p["sym"] for p in s.get("open", [])} | {q["sym"] for q in s.get("pending", [])}
+    fresh = {x["sym"] for x in signals_today if _stair.takes(x) and x.get("id") not in set(s.get("seen", []))}
+    syms = sorted(live | fresh)
+    quotes = pubq.quotes(syms) if syms else {}
+    bars = {}
+    if live:
+        data = yf.download(sorted(live), period="1d", interval="1m", prepost=False, group_by="ticker",
+                           progress=False, threads=True, auto_adjust=False)
+        multi = getattr(data.columns, "nlevels", 1) > 1
+        for sym in live:
+            try:
+                df = (data[sym] if multi else data).dropna(subset=["Close"])
+                df.index = df.index.tz_convert(CT)
+                bars[sym] = df
+            except Exception:
+                pass
+    out = _stair.step(now, signals_today, quotes, bars)
+    os.makedirs(OUT_DIR, exist_ok=True)
+    _stair.save(os.path.join(OUT_DIR, "paper_stair.json"))
     return out
 
 
@@ -1864,13 +1952,24 @@ def one_loop():
             quotes = fetch_quotes(sorted({x["sym"] for x in signals_today}))
         except Exception as e:
             _state["errors"].append(f"quotes: {e!r}"[:150])
-    paper = None
+    paper = paper_st = None
     if session == "REGULAR":
         try:
             paper = paper_step(signals_today)
         except Exception as e:
             _state["errors"].append(f"paper bot: {e!r}"[:150])
-    elif _paper.s.get("date"):
+        try:
+            paper_st = stair_step(signals_today)
+        except Exception as e:
+            _state["errors"].append(f"stair book: {e!r}"[:150])
+    if session != "REGULAR" and _stair.s.get("date"):
+        try:
+            os.makedirs(OUT_DIR, exist_ok=True)
+            _stair.save(os.path.join(OUT_DIR, "paper_stair.json"))
+            paper_st = _stair.summary()
+        except Exception as e:
+            _state["errors"].append(f"stair save: {e!r}"[:150])
+    if session != "REGULAR" and _paper.s.get("date"):
         # Nov 23-27: outside market hours nothing rewrote paper.json, so the evening relay published
         # scan-data without it and the day's paper trades were lost. Keep the file in every publish.
         try:
@@ -1882,6 +1981,7 @@ def one_loop():
     now = dt.datetime.now(dt.timezone.utc)
     payload = {
         "paper": paper,
+        "paper_stair": paper_st,
         "flow_top": _state.get("flow_top", []),
         "flow_measured": _state.get("flow_measured", 0),
         "armed": armed_out,
@@ -1937,6 +2037,8 @@ def main():
     archive_prune()
     global _paper
     _paper = paperbot.load(os.path.join(OUT_DIR, "paper.json"), REPO, TOKEN, requests)
+    global _stair
+    _stair = paperbot.load(os.path.join(OUT_DIR, "paper_stair.json"), REPO, TOKEN, requests, name="paper_stair.json", book="stair")
     threading.Thread(target=watch_armed, daemon=True).start()
     end_today = dt.datetime.now(CT).replace(hour=END_CT_HHMM[0], minute=END_CT_HHMM[1],
                                             second=0, microsecond=0)

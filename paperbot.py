@@ -32,8 +32,12 @@ def _t(day, hhmm):
     return dt.datetime.fromisoformat(f"{day}T{hhmm}").replace(tzinfo=CT)
 
 
-def takes(x):
+def takes(x, book="main"):
     t = x.get("time_ct") or ""
+    if book == "stair":   # Dec 1 staircase test: its own book, held to the close, stop under the open low
+        return x.get("setup") == "STAIR-TRIGGER" and "08:30" <= t < "10:30"
+    if x.get("setup", "").startswith("STAIR"):
+        return False      # keep the main record comparable to the Nov 13-20 replays
     if not (WINDOW[0].strftime("%H:%M") <= t < WINDOW[1].strftime("%H:%M")) or x.get("past_window"):
         return False
     if x.get("pinned"):
@@ -42,8 +46,12 @@ def takes(x):
 
 
 class PaperBot:
-    def __init__(self, state=None):
+    def __init__(self, state=None, book="main"):
         self.s = state or {}
+        self.book = book
+
+    def takes(self, x):
+        return takes(x, self.book)
 
     # ---- state ---------------------------------------------------------------
     def _reset(self, day):
@@ -79,7 +87,7 @@ class PaperBot:
             if x.get("id") in seen or x.get("date") != day:
                 continue
             seen.add(x.get("id"))
-            if not takes(x):
+            if not self.takes(x):
                 continue
             why = self._gate(x)
             if why:
@@ -188,6 +196,10 @@ class PaperBot:
     def _bar(self, p, ts, r, vwap, hod, df, t_in, quote):
         """Apply one completed 1-minute bar. Returns True if the position closed."""
         now = ts + dt.timedelta(minutes=1)
+        if self.book == "stair":
+            if r["Low"] <= p["stop"]:
+                self._close(p, now, p["stop"] - 0.01, "stop", quote); return True
+            return False
         if not p["run"]:
             if r["Low"] <= p["stop"]:
                 self._close(p, now, p["stop"] - 0.01, "stop", quote); return True
@@ -222,7 +234,8 @@ class PaperBot:
             "skipped": s.get("skipped", [])[-30:],
             "entry_slip_bps_vs_model": round(sum(slips) / len(slips), 1) if slips else None,
             "history": s.get("history", []),
-            "rules": "NOW + strong/analyst armed breaks 08:30-10:30 CT · $200 risk, 0.4% stop floor, $15k cap · "
+            "book": self.book,
+            "rules": "STAIR-TRIGGER 08:30-10:30 CT · $200 risk, 0.4% stop floor, $15k cap · stop under the low since the open, hold to 14:55 · 3 open, one loss per name, +$1,200/-$400" if self.book == "stair" else "NOW + strong/analyst armed breaks 08:30-10:30 CT · $200 risk, 0.4% stop floor, $15k cap · "
                      "card stop, ATR target or runner (HOD above VWAP), 20-min clock · 3 open, one loss per name, +$1,200/-$400",
         }
 
@@ -231,12 +244,12 @@ class PaperBot:
             json.dump(self.s, f, separators=(",", ":"), default=str)
 
 
-def load(path=None, repo=None, token=None, requests=None):
+def load(path=None, repo=None, token=None, requests=None, name="paper.json", book="main"):
     """Restore today's state: the local file if present, else paper.json on the scan-data branch."""
     if path and os.path.exists(path):
         try:
             with open(path) as f:
-                return PaperBot(json.load(f))
+                return PaperBot(json.load(f), book)
         except Exception:
             pass
     if repo and requests:
@@ -244,9 +257,9 @@ def load(path=None, repo=None, token=None, requests=None):
             h = {"Accept": "application/vnd.github.raw+json"}
             if token:
                 h["Authorization"] = f"Bearer {token}"
-            r = requests.get(f"https://api.github.com/repos/{repo}/contents/paper.json?ref=scan-data", headers=h, timeout=20)
+            r = requests.get(f"https://api.github.com/repos/{repo}/contents/{name}?ref=scan-data", headers=h, timeout=20)
             if r.status_code == 200:
-                return PaperBot(r.json())
+                return PaperBot(r.json(), book)
         except Exception:
             pass
-    return PaperBot()
+    return PaperBot(book=book)
