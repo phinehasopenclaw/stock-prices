@@ -794,7 +794,10 @@ function renderBook(P, id){
   $(id + "Wrap").hidden = !P;
   if (!P) return;
   const hist = (P.history || []).slice(0, 10), tot = hist.reduce((a, h) => a + h.pnl, 0);
-  $(id + "N").textContent = `· today ${fmtUSD(P.realized)} · ${P.wins}W/${P.losses}L${P.open.length ? ` · ${P.open.length} open` : ""}${P.done_for_day ? " · done for the day" : ""}`;
+  // Dec 7: before the first step of a new session the book still holds the last session's trades.
+  const todayCT = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+  const dayLab = P.date === todayCT ? "today" : new Date(P.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " (last session)";
+  $(id + "N").textContent = `· ${dayLab} ${fmtUSD(P.realized)} · ${P.wins}W/${P.losses}L${P.open.length ? ` · ${P.open.length} open` : ""}${P.done_for_day ? " · done for the day" : ""}`;
   $(id + "Note").textContent = (id === "stair" ? "Unproven setup, tracked on its own. " : "") + `Paper only, no orders. Fills at the Public ask + 0.05%${P.entry_slip_bps_vs_model != null ? `; entries average ${P.entry_slip_bps_vs_model} bps vs the backtest model` : ""}.`
     + (hist.length ? ` Last ${hist.length} days: ${fmtUSD(tot)} (${hist.map(h => fmtUSD(h.pnl)).join(", ")}).` : "");
   const q = (scan.quotes || {});
