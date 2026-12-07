@@ -1571,6 +1571,69 @@ def put_main(path, raw_bytes, msg):
         raise RuntimeError(f"PUT {path} -> {r.status_code} {r.text[:120]}")
 
 
+def stair_scorecard(allb):
+    """Dec 7 (Nathan's AEHR/UMAC read): every archived name with pre-market higher lows in 60%+ of
+    15-min blocks, and how each entry style would have done from the day's 1-min bars. A daily
+    record for re-testing, not a trading signal. 60-day backtest of these entries: all about breakeven
+    or worse; stops under the first 5-min low were hit 71% of the time."""
+    import pandas as pd
+    out = []
+    for sym, df in allb.groupby("sym"):
+        try:
+            df = df.sort_index()
+            pm = df[(df.index.time >= dt.time(3, 0)) & (df.index.time < dt.time(8, 30))]
+            rs = df[(df.index.time >= dt.time(8, 30)) & (df.index.time < dt.time(15, 0))]
+            if len(pm) < 30 or len(rs) < 120:
+                continue
+            blk = pm.resample("15min").agg({"High": "max", "Low": "min"}).dropna()
+            if len(blk) < 8:
+                continue
+            hl = float((blk["Low"].diff().iloc[1:] > 0).mean())
+            if hl < 0.6:
+                continue
+            rng = float(pm["High"].max() - pm["Low"].min())
+            pos = float((pm["Close"].iloc[-1] - pm["Low"].min()) / rng) if rng > 0 else None
+            vw = ((rs["High"] + rs["Low"] + rs["Close"]) / 3 * rs["Volume"]).cumsum() / rs["Volume"].cumsum()
+            first5, first15 = rs.iloc[:5], rs.iloc[:15]
+            close = float(rs["Close"].iloc[-1])
+
+            def trade(t_in, stop):
+                after = rs[rs.index >= t_in]
+                if after.empty or stop != stop:
+                    return None
+                e = float(after["Open"].iloc[0])
+                if stop >= e:
+                    return None
+                hit = after[after["Low"] <= stop]
+                x = float(stop) if len(hit) else close
+                return {"in": round(e, 4), "stop": round(float(stop), 4), "out": round(x, 4),
+                        "r": round((x - e) / (e - stop), 2), "stopped": bool(len(hit)),
+                        "t_stop": hit.index[0].strftime("%H:%M") if len(hit) else None}
+            t835, t845 = rs.index[0] + dt.timedelta(minutes=5), rs.index[0] + dt.timedelta(minutes=15)
+            lo5, lo15 = float(first5["Low"].min()) * 0.998, float(first15["Low"].min()) * 0.998
+            b845 = rs[rs.index < t845].iloc[-1]
+            oh = float(first5["High"].max())
+            conf = None
+            m5 = rs.resample("5min").agg({"High": "max", "Low": "min", "Close": "last"}).dropna()
+            for ts, b in m5.iloc[1:].iterrows():
+                if ts.time() >= dt.time(10, 30):
+                    break
+                if b["Close"] > oh:
+                    conf = trade(ts + dt.timedelta(minutes=5), float(rs[rs.index < ts + dt.timedelta(minutes=5)]["Low"].min()) * 0.998)
+                    break
+            out.append({"sym": sym, "hl": round(hl, 2), "pos_0825": round(pos, 2) if pos is not None else None,
+                        "open": round(float(rs["Open"].iloc[0]), 4), "close": round(close, 4),
+                        "day_low": round(float(rs["Low"].min()), 4), "day_high": round(float(rs["High"].max()), 4),
+                        "open_to_close_pct": round((close / float(rs["Open"].iloc[0]) - 1) * 100, 2),
+                        "early_0835_stop_first5_low": trade(t835, lo5),
+                        "early_0845_stop_15min_low": trade(t845, lo15),
+                        "early_0845_above_vwap": trade(t845, lo15) if float(b845["Close"]) > float(vw.loc[b845.name]) else None,
+                        "confirmed_open_high_break": conf})
+        except Exception:
+            continue
+    return out
+
+
 def archive_day_close():
     """Once after 15:05 CT: save the day's signals, board history and 1-minute bars for every name
     that appeared, and copy them to main under archive/<date>/ so they're kept for good."""
@@ -1618,6 +1681,10 @@ def archive_day_close():
                 with gzip.GzipFile(fileobj=buf, mode="wb") as g:
                     g.write(allb.to_csv().encode())
                 files["bars_1m.csv.gz"] = buf.getvalue()
+                try:
+                    files["stair_watch.json"] = json.dumps(stair_scorecard(allb), separators=(",", ":")).encode()
+                except Exception as e:
+                    log(f"stair scorecard failed: {e!r}")
         except Exception as e:
             log(f"close archive bars failed: {e!r}")
     for name in ("board.jsonl", "breaks.jsonl"):
