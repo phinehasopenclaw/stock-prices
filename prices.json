@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-08T21:40:43Z",
-  "updated_ct": "2026-12-08 15:40:43 CST",
-  "market_status": "after-hours",
-  "market_note": "After hours - prices are today's close.",
+  "updated": "2026-12-09T06:08:52Z",
+  "updated_ct": "2026-12-09 00:08:52 CST",
+  "market_status": "closed",
+  "market_note": "Market closed - prices are the last close.",
   "prices_as_of_ct": "2026-12-08 15:00 CST",
   "quotes": {
     "SPCX": {
