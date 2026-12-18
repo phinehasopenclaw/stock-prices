@@ -1,185 +1,185 @@
 {
-  "updated": "2026-12-18T16:01:11Z",
-  "updated_ct": "2026-12-18 10:01:11 CST",
+  "updated": "2026-12-18T20:27:04Z",
+  "updated_ct": "2026-12-18 14:27:04 CST",
   "market_status": "open",
   "market_note": "Market open - live prices.",
-  "prices_as_of_ct": "2026-12-18 10:00 CST",
+  "prices_as_of_ct": "2026-12-18 14:26 CST",
   "quotes": {
     "SPCX": {
-      "price": 150.37,
-      "change": -2.04,
-      "change_pct": -1.3385,
+      "price": 152,
+      "change": -0.41,
+      "change_pct": -0.269,
       "high": 153.3,
       "low": 148.48,
       "open": 151.465,
       "prev_close": 152.41,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "INTC": {
-      "price": 56.93,
-      "change": -1.66,
-      "change_pct": -2.8332,
-      "high": 57.705,
+      "price": 58.19,
+      "change": -0.4,
+      "change_pct": -0.6827,
+      "high": 58.559999999999995,
       "low": 55.8,
       "open": 57.04,
       "prev_close": 58.59,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "AAL": {
-      "price": 12.29,
-      "change": 0.28,
-      "change_pct": 2.3314,
-      "high": 12.299999999999999,
+      "price": 12.51,
+      "change": 0.5,
+      "change_pct": 4.1632,
+      "high": 12.54,
       "low": 11.97,
       "open": 12.08,
       "prev_close": 12.01,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "ADBE": {
-      "price": 204.92,
-      "change": 2.47,
-      "change_pct": 1.2201,
-      "high": 204.98,
+      "price": 205.05,
+      "change": 2.6,
+      "change_pct": 1.2843,
+      "high": 205.25,
       "low": 201.1205,
       "open": 202.795,
       "prev_close": 202.45,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "OKLO": {
-      "price": 20.9,
-      "change": 0.68,
-      "change_pct": 3.363,
-      "high": 21.365,
+      "price": 21.42,
+      "change": 1.2,
+      "change_pct": 5.9347,
+      "high": 21.6,
       "low": 19.55,
       "open": 19.725,
       "prev_close": 20.22,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "SWBI": {
-      "price": 17.38,
-      "change": 0.85,
-      "change_pct": 5.1422,
-      "high": 17.41,
+      "price": 17.57,
+      "change": 1.04,
+      "change_pct": 6.2916,
+      "high": 17.64,
       "low": 16.325,
       "open": 16.59,
       "prev_close": 16.53,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "ACN": {
-      "price": 225.85,
-      "change": 11.87,
-      "change_pct": 5.5472,
-      "high": 225.8899,
+      "price": 223.47,
+      "change": 9.49,
+      "change_pct": 4.435,
+      "high": 227.9,
       "low": 216.27,
       "open": 218.08,
       "prev_close": 213.98,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "MU": {
-      "price": 776.19,
-      "change": -83.62,
-      "change_pct": -9.7254,
-      "high": 804.05,
+      "price": 801.37,
+      "change": -58.44,
+      "change_pct": -6.7969,
+      "high": 812.74,
       "low": 764.38,
       "open": 802.72,
       "prev_close": 859.81,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "AMD": {
-      "price": 503.55,
-      "change": -3.63,
-      "change_pct": -0.7157,
-      "high": 506.53,
+      "price": 510.89,
+      "change": 3.71,
+      "change_pct": 0.7315,
+      "high": 515.64,
       "low": 491.23,
       "open": 497.765,
       "prev_close": 507.18,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "TSLA": {
-      "price": 388.49,
-      "change": 12.46,
-      "change_pct": 3.3136,
-      "high": 392.37,
+      "price": 389.16,
+      "change": 13.13,
+      "change_pct": 3.4917,
+      "high": 393.6,
       "low": 374.591,
       "open": 375.3075,
       "prev_close": 376.03,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "BAC": {
-      "price": 46.71,
-      "change": 0.6,
-      "change_pct": 1.3012,
-      "high": 46.715,
+      "price": 46.75,
+      "change": 0.64,
+      "change_pct": 1.388,
+      "high": 46.91,
       "low": 46.1,
       "open": 46.17,
       "prev_close": 46.11,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "JPM": {
-      "price": 304.92,
-      "change": 4.02,
-      "change_pct": 1.336,
-      "high": 304.98,
+      "price": 305.19,
+      "change": 4.29,
+      "change_pct": 1.4257,
+      "high": 306.6399,
       "low": 301.719,
       "open": 302.13,
       "prev_close": 300.9,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "KR": {
-      "price": 68.86,
-      "change": 1.48,
-      "change_pct": 2.1965,
-      "high": 68.88,
+      "price": 68.55,
+      "change": 1.17,
+      "change_pct": 1.7364,
+      "high": 68.96,
       "low": 67.74,
       "open": 68.085,
       "prev_close": 67.38,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "GLD": {
-      "price": 333.28,
-      "change": -5.91,
-      "change_pct": -1.7424,
-      "high": 334.27,
+      "price": 334.73,
+      "change": -4.46,
+      "change_pct": -1.3149,
+      "high": 335.53,
       "low": 332.18,
       "open": 334.27,
       "prev_close": 339.19,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "SLV": {
-      "price": 38.3,
-      "change": -0.99,
-      "change_pct": -2.5197,
-      "high": 38.375,
+      "price": 38.65,
+      "change": -0.64,
+      "change_pct": -1.6289,
+      "high": 38.875,
       "low": 38.04,
       "open": 38.28,
       "prev_close": 39.29,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     },
     "UEC": {
-      "price": 5.56,
-      "change": 0.05,
-      "change_pct": 0.9074,
-      "high": 5.655,
+      "price": 5.67,
+      "change": 0.16,
+      "change_pct": 2.9038,
+      "high": 5.7099,
       "low": 5.37,
       "open": 5.3999999999999995,
       "prev_close": 5.51,
       "price_type": "live",
-      "as_of_ct": "2026-12-18 10:00 CST"
+      "as_of_ct": "2026-12-18 14:26 CST"
     }
   }
 }
