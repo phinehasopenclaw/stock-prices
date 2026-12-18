@@ -1,0 +1,26 @@
+{"t":"08:46:45","sym":"CHYM","armed_from":"B-WATCH","entry":34.61,"stop":33.75,"price":34.61,"past_r":0.0,"bar_vol_x":37.41,"result":"BREAK"}
+{"t":"08:48:41","sym":"SGRY","armed_from":"ORB-WATCH","entry":26.9,"stop":26.41,"price":26.915,"past_r":0.03,"bar_vol_x":0.71,"result":"BREAK"}
+{"t":"09:21:35","sym":"NTSK","armed_from":"B-WATCH","entry":39.61,"stop":38.91,"price":39.6229,"past_r":0.02,"bar_vol_x":1.4,"result":"BREAK"}
+{"t":"09:36:32","sym":"ATEN","armed_from":"B-WATCH","entry":44.22,"stop":43.55,"price":44.235,"past_r":0.02,"bar_vol_x":0.07,"result":"BREAK"}
+{"t":"09:37:45","sym":"VCEL","armed_from":"B-WATCH","entry":63.51,"stop":61.99,"price":63.51,"past_r":0.0,"bar_vol_x":0.46,"result":"BREAK"}
+{"t":"09:58:57","sym":"ATEN","armed_from":"B-WATCH","entry":44.38,"stop":43.73,"price":44.475,"past_r":0.15,"bar_vol_x":1.17,"result":"BREAK"}
+{"t":"09:59:13","sym":"XPEV","armed_from":"B-WATCH","entry":9.23,"stop":9.08,"price":9.23,"past_r":0.0,"bar_vol_x":0.56,"result":"BREAK"}
+{"t":"10:02:28","sym":"NTSK","armed_from":"B-WATCH","entry":39.69,"stop":39.02,"price":39.71,"past_r":0.03,"bar_vol_x":1.34,"result":"BREAK"}
+{"t":"10:27:58","sym":"RGTI","armed_from":"A-WATCH","entry":12.34,"stop":12.19,"price":12.34,"past_r":0.0,"bar_vol_x":0.61,"result":"BREAK"}
+{"t":"10:28:08","sym":"BB","armed_from":"A-WATCH","entry":13.16,"stop":13.01,"price":13.17,"past_r":0.07,"bar_vol_x":2.15,"result":"BREAK"}
+{"t":"10:38:57","sym":"QNT","armed_from":"A-WATCH","entry":64.51,"stop":63.8,"price":64.5885,"past_r":0.11,"bar_vol_x":0.77,"result":"BREAK"}
+{"t":"11:07:46","sym":"KYTX","armed_from":"A-WATCH","entry":6.27,"stop":6.17,"price":6.27,"past_r":0.0,"bar_vol_x":0.38,"result":"BREAK"}
+{"t":"11:16:56","sym":"XNDU","armed_from":"B-WATCH","entry":3.88,"stop":3.79,"price":3.88,"past_r":0.0,"bar_vol_x":0.69,"result":"BREAK"}
+{"t":"11:59:20","sym":"LAES","armed_from":"A-WATCH","entry":2.83,"stop":2.78,"price":2.855,"past_r":0.5,"bar_vol_x":2.87,"result":"already past chase limit"}
+{"t":"12:00:00","sym":"QNT","armed_from":"B-WATCH","entry":66.31,"stop":64.98,"price":66.355,"past_r":0.03,"bar_vol_x":1.61,"result":"BREAK"}
+{"t":"12:12:06","sym":"ARQQ","armed_from":"A-WATCH","entry":19.21,"stop":18.9,"price":19.21,"past_r":0.0,"bar_vol_x":1.32,"result":"BREAK"}
+{"t":"12:41:22","sym":"RGTI","armed_from":"B-WATCH","entry":12.77,"stop":12.6,"price":12.77,"past_r":0.0,"bar_vol_x":1.35,"result":"BREAK"}
+{"t":"12:58:35","sym":"RGTI","armed_from":"B-WATCH","entry":12.78,"stop":12.62,"price":12.829,"past_r":0.31,"bar_vol_x":2.87,"result":"already past chase limit"}
+{"t":"12:59:55","sym":"ARQQ","armed_from":"B-WATCH","entry":19.91,"stop":19.45,"price":19.9343,"past_r":0.05,"bar_vol_x":1.74,"result":"BREAK"}
+{"t":"13:05:16","sym":"YSS","armed_from":"B-WATCH","entry":3.5,"stop":3.44,"price":3.5,"past_r":0.0,"bar_vol_x":0.87,"result":"BREAK"}
+{"t":"13:11:04","sym":"CABO","armed_from":"A-WATCH","entry":3.86,"stop":3.78,"price":3.86,"past_r":0.0,"bar_vol_x":1.33,"result":"BREAK"}
+{"t":"13:19:22","sym":"XNDU","armed_from":"A-WATCH","entry":3.78,"stop":3.71,"price":3.7833,"past_r":0.05,"bar_vol_x":0.56,"result":"BREAK"}
+{"t":"13:48:00","sym":"TMC","armed_from":"A-WATCH","entry":2.07,"stop":2.04,"price":2.07,"past_r":0.0,"bar_vol_x":6.42,"result":"BREAK"}
+{"t":"14:05:08","sym":"YSS","armed_from":"B-WATCH","entry":3.68,"stop":3.62,"price":3.68,"past_r":0.0,"bar_vol_x":3.4,"result":"BREAK"}
+{"t":"14:06:15","sym":"SPIR","armed_from":"B-WATCH","entry":8.13,"stop":8.01,"price":8.14,"past_r":0.08,"bar_vol_x":0.9,"result":"BREAK"}
+{"t":"14:24:14","sym":"BEP","armed_from":"B-WATCH","entry":36.3,"stop":35.98,"price":36.305,"past_r":0.02,"bar_vol_x":1.46,"result":"BREAK"}
