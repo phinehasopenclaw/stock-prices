@@ -24,6 +24,13 @@ RISK, CAP, MIN_STOP, SLIP = 200.0, 15000.0, 0.004, 0.0005
 WINDOW = (dt.time(8, 30), dt.time(10, 30))
 HOLD_MIN, MAX_OPEN, WIN_DONE, LOSS_DONE = 20, 3, 1200.0, -400.0
 FLAT_BY = dt.time(14, 55)
+# NYSE 1:00 pm ET (12:00 CT) early closes: flatten by 11:55 CT, no new entries after 11:30 CT.
+EARLY_CLOSE = {"2026-11-27", "2026-12-24", "2027-11-26"}
+FLAT_BY_EARLY, LAST_ENTRY_EARLY = dt.time(11, 55), dt.time(11, 30)
+
+
+def flat_by(now):
+    return FLAT_BY_EARLY if now.date().isoformat() in EARLY_CLOSE else FLAT_BY
 CHASE_R = 0.3
 TP_DEFAULT = 1.5
 
@@ -147,7 +154,7 @@ class PaperBot:
         if fill <= st:
             s["skipped"].append({"t": q["time_ct"], "sym": q["sym"], "setup": q["setup"], "why": "under the stop at fill"})
             return
-        if now.time() >= FLAT_BY:
+        if now.time() >= flat_by(now) or (now.date().isoformat() in EARLY_CLOSE and now.time() >= LAST_ENTRY_EARLY):
             return
         sh = int(min(RISK / max(fill - st, fill * MIN_STOP), CAP / fill))
         if sh <= 0:
@@ -171,9 +178,9 @@ class PaperBot:
             s["lost"].append(p["sym"])
 
     def _manage(self, p, now, quote, df):
-        if now.time() >= FLAT_BY:
+        if now.time() >= flat_by(now):
             px = (quote or {}).get("bid") or (quote or {}).get("p") or (float(df["Close"].iloc[-1]) if df is not None and len(df) else p["fill"])
-            return self._close(p, now, px, "flat by 14:55", quote)
+            return self._close(p, now, px, f"flat by {flat_by(now).strftime('%H:%M')}", quote)
         t_in = dt.datetime.fromisoformat(p["t_in"])
         if df is not None and len(df):
             vw = ((df["High"] + df["Low"] + df["Close"]) / 3 * df["Volume"]).cumsum() / df["Volume"].cumsum().replace(0, float("nan"))

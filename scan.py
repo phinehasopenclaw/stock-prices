@@ -460,7 +460,8 @@ def stair_score(pre):
     """Pre-market 'staircase' (AEHR Dec 1): steady higher lows, smooth climb, shallow pullbacks,
     finishing near the pre-market high. Price structure only (Yahoo pre-market bars carry no volume).
     60-day test, 1,494 gap-days: strict staircase + open-high break = 53 trades, 60% win, +0.25R
-    vs -0.04R for other gappers; profit concentrated in 2 days (Oct 27, Nov 9). Paper-tracked first."""
+    vs -0.04R for other gappers; profit concentrated in 2 days (Oct 27, Nov 9). Paper-tracked first.
+    Since Dec 22 the rule is 60%+ pre-market higher lows on a rising pre-market (see below)."""
     pm = pre[[dt.time(4, 0) <= x for x in pre.index.time]]
     if len(pm) < 12:
         return None
@@ -483,7 +484,10 @@ def stair_score(pre):
     dd = float(((pm["Close"].cummax() - pm["Close"]) / rng).max())
     pos = float((pm["Close"].iloc[-1] - lo) / rng)
     r2, hl, dd, pos = float(r2), float(hl), float(dd), float(pos)
-    ok = bool(slope > 0 and r2 >= 0.6 and hl >= 0.6 and dd <= 0.35 and pos >= 0.75)
+    # Dec 21: loose rule. Dec 7-18 replay: loose book +$1,849 on 27 trades (56% win) vs the strict
+    # book's -$399 live; names that finished near the PM high lost (-$424), the rest made +$2,265.
+    # Dec 10 alone made +$1,370. r2/dd/pos stay in the record but no longer gate.
+    ok = bool(slope > 0 and hl >= 0.6)
     return {"ok": ok, "r2": round(r2, 2), "hl": round(hl, 2), "dd": round(dd, 2), "pos": round(pos, 2)}
 
 
@@ -633,14 +637,14 @@ def analyze_bars(df, row, session):
             entry = round(float(broke["Close"].iloc[0]), 2)
             if price <= entry + (entry - stop) * 0.3 and entry > stop:
                 row["setup"] = "STAIR-TRIGGER"
-                row["setup_note"] = (f"Pre-market staircase (fit {st['r2']}, higher lows {int(st['hl'] * 100)}%), "
+                row["setup_note"] = (f"Pre-market higher lows in {int(st['hl'] * 100)}% of 15-min blocks (60%+ rule), "
                                      f"then a 5-min close above the opening high {o_hi:.2f}. Stop under the low since the open "
                                      f"{stop:.2f}, not breakeven. Hold to the close unless stopped. PAPER-TRACKED: unproven.")
                 lv(entry, stop)
                 return
         elif price > stop and len(done) >= 1 and not len(broke):
             row["setup"] = "STAIR-WATCH"
-            row["setup_note"] = (f"Pre-market staircase (fit {st['r2']}, higher lows {int(st['hl'] * 100)}%). "
+            row["setup_note"] = (f"Pre-market higher lows in {int(st['hl'] * 100)}% of 15-min blocks (60%+ rule). "
                                  f"Trigger: a 5-min close above the opening high {o_hi:.2f}. Stop under the low since the open "
                                  f"{stop:.2f}. PAPER-TRACKED: unproven.")
             lv(o_hi + 0.01, stop)
